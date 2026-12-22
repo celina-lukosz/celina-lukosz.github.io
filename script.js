@@ -66,7 +66,7 @@ const translations = {
     tag4: "EB-Kamera / Außenbereich",
     tag5: "TV Studio / Live Kamera",
     skillsHeading2: "Kamerasysteme & Technik",
-    techBroadcast: "Studio-Kamerazüge & Teleprompter",
+    techBroadcast: "Studio-Pumpen",
     projectsLabel: "Filmografie & Broadcast",
     projectsHeading: "Ausgewählte Projekte",
     card1Title: "Szenischer Kurzfilm / Commercial",
