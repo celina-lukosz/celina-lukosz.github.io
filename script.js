@@ -1,9 +1,11 @@
 const slides = document.querySelectorAll('.slide');
 const dotsContainer = document.getElementById('sliderDots');
 const captionEl = document.getElementById('slideCaption');
+const sliderEl = document.querySelector('.hero-slider');
 let currentIndex = 0;
 let currentLang = localStorage.getItem('siteLang') || 'de';
 let slideInterval;
+let isHovered = false;
 
 function updateCaption() {
   if (!slides.length || !captionEl) return;
@@ -38,9 +40,18 @@ if (slides.length > 0 && dotsContainer) {
   function nextSlide() { goToSlide(currentIndex + 1); }
   function prevSlide() { goToSlide(currentIndex - 1); }
 
+  function startInterval() {
+    clearInterval(slideInterval);
+    if (!isHovered) {
+      slideInterval = setInterval(nextSlide, 7000);
+    }
+  }
+
   function resetInterval() {
     clearInterval(slideInterval);
-    slideInterval = setInterval(nextSlide, 5000);
+    if (!isHovered) {
+      slideInterval = setInterval(nextSlide, 7000);
+    }
   }
 
   const nextBtn = document.getElementById('nextSlide');
@@ -48,7 +59,19 @@ if (slides.length > 0 && dotsContainer) {
   if (nextBtn) nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
   if (prevBtn) prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
 
-  slideInterval = setInterval(nextSlide, 5000);
+  if (sliderEl) {
+    sliderEl.addEventListener('mouseenter', () => {
+      isHovered = true;
+      clearInterval(slideInterval);
+    });
+
+    sliderEl.addEventListener('mouseleave', () => {
+      isHovered = false;
+      startInterval();
+    });
+  }
+
+  startInterval();
 }
 
 const translations = {
@@ -57,7 +80,7 @@ const translations = {
     navProjects: "Projekte",
     navProfile: "Über mich",
     navContact: "Kontakt",
-    heroTitle: "Kamerafrau für Film & TV <span>·</span> 1. AC",
+    heroTitle: "TV und Film Kamera <span>·</span> 1. AC",
     heroDesc: "Visuelle Bildgestaltung und präzise Kameraarbeit – vom szenischen Filmset über das TV-Studio bis hin zu flexiblen EB-Drehs im Außenbereich.",
     heroBtnWork: "Ausgewählte Arbeiten",
     skillsHeading1: "Einsatzbereiche",
@@ -67,7 +90,7 @@ const translations = {
     skillsHeading2: "Erfahrungen mit Kamerasystemen & Technik",
     techPedestals: "Studio-Pumpen",
     aboutHeading: "Über mich",
-    aboutP1: "Hey, ich bin Celina, eine 27-jährige Filmemacherin mit Sitz in Frankfurt am Main und einer großen Leidenschaft für alles, was hinter der Kamera passiert. Im August 2025 habe ich meinen Bachelor in Audiovisuellen Medien an der Hochschule der Medien in Stuttgart abgeschlossen. In dieser Zeit konnte ich in viele verschiedene Bereiche des Filmemachens eintauchen und herausfinden, was mich am meisten begeistert.",
+    aboutP1: "Hi, ich bin Celina – eine 26-jährige Filmemacherin mit Sitz in Frankfurt am Main und einer großen Leidenschaft für alles, was hinter der Kamera passiert. Im August 2025 habe ich meinen Bachelor in Audiovisuellen Medien an der Hochschule der Medien in Stuttgart abgeschlossen. In dieser Zeit konnte ich in viele verschiedene Bereiche des Filmemachens eintauchen und herausfinden, was mich am meisten begeistert.",
     aboutP2: "Seitdem habe ich vielfältige Erfahrungen in der Kameraarbeit gesammelt – sowohl im TV-Bereich als auch bei Kurzfilmen und Kurzdokumentationen.",
     aboutP3: "Eine weitere Rolle, die ich besonders mag, ist die Arbeit als 1. AC. Ich liebe die Mischung aus praktischer, technischer Arbeit – Kameras zu riggen und Equipment zu entdecken – und der kreativen Herausforderung, die Schärfe zu ziehen und zu erleben, wie unterschiedliche Objektive den Look und die Stimmung einer Szene prägen.",
     aboutP4: "Kameras haben mich schon immer sowohl aus technischer als auch aus kreativer Perspektive fasziniert. Gleichzeitig bin ich neugierig auf Schnitt und all die anderen Prozesse, die eine Film- oder TV-Produktion zum Leben erwecken. Ich bin immer offen dafür, Neues zu lernen, zu experimentieren und mit jedem Projekt weiter zu wachsen.",
@@ -94,7 +117,7 @@ const translations = {
     navProjects: "Projects",
     navProfile: "About Me",
     navContact: "Contact",
-    heroTitle: "Camera For Film & TV <span>·</span> 1st AC",
+    heroTitle: "TV and Film Camera <span>·</span> 1st AC",
     heroDesc: "Visual storytelling and precise camera operation – from narrative film sets and live TV studios to agile ENG location shoots.",
     heroBtnWork: "Selected Works",
     skillsHeading1: "Areas of Expertise",
@@ -104,7 +127,7 @@ const translations = {
     skillsHeading2: "Camera Systems & Gear Experience",
     techPedestals: "Studio Camera",
     aboutHeading: "About Me",
-    aboutP1: "Hi, I’m Celina, a 27-year-old filmmaker, currently based in Frankfurt am Main, with a huge interest for everything that happens behind the camera. In August 2025, I graduated with a Bachelor’s degree in Audiovisual Media from the Hochschule der Medien in Stuttgart. During that time, I had the chance to dive into many different aspects of filmmaking and discover what excites me most.",
+    aboutP1: "Hi, I’m Celina – a 26-year-old filmmaker, currently based in Frankfurt am Main, with a huge interest for everything that happens behind the camera. In August 2025, I graduated with a Bachelor’s degree in Audiovisual Media from the Hochschule der Medien in Stuttgart. During that time, I had the chance to dive into many different aspects of filmmaking and discover what excites me most.",
     aboutP2: "Since then, I’ve gained hands-on camera experience across TV productions as well as short films and short documentaries.",
     aboutP3: "Another role I really love is working as a 1st AC. I love the mix of hands-on technical work: rigging cameras, exploring gear and the creative challenge of pulling focus and learning how different lenses shape the look and feel of a scene.",
     aboutP4: "Cameras have always fascinated me, both from a technical and a creative perspective. At the same time, I’m curious about editing and all the other processes that bring a film or TV production to life. I’m always eager to learn, experiment, and grow with every project I take on.",
@@ -143,4 +166,3 @@ function setLanguage(lang) {
 
 langBtns.forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
 setLanguage(currentLang);
-
