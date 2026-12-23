@@ -191,6 +191,15 @@ nav a:hover, nav a.active-link { color: var(--accent); }
   color: #e5e7eb;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.hero-slider:hover .slide-caption {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 
