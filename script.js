@@ -4,7 +4,7 @@ const captionEl = document.getElementById('slideCaption');
 const sliderEl = document.querySelector('.hero-slider');
 let currentIndex = 0;
 let currentLang = localStorage.getItem('siteLang') || 'de';
-let slideInterval;
+let slideInterval = null;
 let isHovered = false;
 
 function updateCaption() {
@@ -13,7 +13,40 @@ function updateCaption() {
   captionEl.textContent = activeSlide.getAttribute('data-caption-' + currentLang) || '';
 }
 
+function stopSlider() {
+  if (slideInterval) {
+    clearInterval(slideInterval);
+    slideInterval = null;
+  }
+}
+
+function startSlider() {
+  stopSlider();
+  if (!isHovered && slides.length > 1) {
+    slideInterval = setInterval(nextSlide, 7000);
+  }
+}
+
+function goToSlide(index) {
+  const dots = document.querySelectorAll('.dot');
+  slides[currentIndex].classList.remove('active');
+  if (dots[currentIndex]) dots[currentIndex].classList.remove('active');
+  currentIndex = (index + slides.length) % slides.length;
+  slides[currentIndex].classList.add('active');
+  if (dots[currentIndex]) dots[currentIndex].classList.add('active');
+  updateCaption();
+}
+
+function nextSlide() {
+  goToSlide(currentIndex + 1);
+}
+
+function prevSlide() {
+  goToSlide(currentIndex - 1);
+}
+
 if (slides.length > 0 && dotsContainer) {
+  dotsContainer.innerHTML = '';
   slides.forEach((_, index) => {
     const dot = document.createElement('button');
     dot.type = 'button';
@@ -21,57 +54,28 @@ if (slides.length > 0 && dotsContainer) {
     if (index === 0) dot.classList.add('active');
     dot.addEventListener('click', () => {
       goToSlide(index);
-      resetInterval();
+      startSlider();
     });
     dotsContainer.appendChild(dot);
   });
 
-  const dots = document.querySelectorAll('.dot');
-
-  function goToSlide(index) {
-    slides[currentIndex].classList.remove('active');
-    dots[currentIndex].classList.remove('active');
-    currentIndex = (index + slides.length) % slides.length;
-    slides[currentIndex].classList.add('active');
-    dots[currentIndex].classList.add('active');
-    updateCaption();
-  }
-
-  function nextSlide() { goToSlide(currentIndex + 1); }
-  function prevSlide() { goToSlide(currentIndex - 1); }
-
-  function startInterval() {
-    clearInterval(slideInterval);
-    if (!isHovered) {
-      slideInterval = setInterval(nextSlide, 7000);
-    }
-  }
-
-  function resetInterval() {
-    clearInterval(slideInterval);
-    if (!isHovered) {
-      slideInterval = setInterval(nextSlide, 7000);
-    }
-  }
-
   const nextBtn = document.getElementById('nextSlide');
   const prevBtn = document.getElementById('prevSlide');
-  if (nextBtn) nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
-  if (prevBtn) prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { nextSlide(); startSlider(); });
+  if (prevBtn) prevBtn.addEventListener('click', () => { prevSlide(); startSlider(); });
 
   if (sliderEl) {
-    sliderEl.addEventListener('mouseenter', () => {
+    sliderEl.addEventListener('pointerenter', () => {
       isHovered = true;
-      clearInterval(slideInterval);
+      stopSlider();
     });
-
-    sliderEl.addEventListener('mouseleave', () => {
+    sliderEl.addEventListener('pointerleave', () => {
       isHovered = false;
-      startInterval();
+      startSlider();
     });
   }
 
-  startInterval();
+  startSlider();
 }
 
 const translations = {
@@ -166,3 +170,15 @@ function setLanguage(lang) {
 
 langBtns.forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.lang)));
 setLanguage(currentLang);
+
+document.addEventListener('contextmenu', function (e) {
+  if (e.target.tagName === 'IMG' || e.target.classList.contains('slide')) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('dragstart', function (e) {
+  if (e.target.tagName === 'IMG') {
+    e.preventDefault();
+  }
+});
